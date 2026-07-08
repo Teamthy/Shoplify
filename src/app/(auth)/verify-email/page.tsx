@@ -1,0 +1,1 @@
+export default function VerifyEmailPage() { return <div className="p-8"><h1>Verify your email</h1></div>; }

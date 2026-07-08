@@ -1,0 +1,1 @@
+export default function CheckoutAddressPage() { return <div className="p-8"><h1>Shipping Address</h1></div>; }

@@ -1,0 +1,1 @@
+export default function FollowingPage() { return <div className="p-8"><h1>Following</h1></div>; }

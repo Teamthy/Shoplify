@@ -1,0 +1,1 @@
+export default function FlashSalesPage() { return <div className="p-8"><h1 className="text-2xl font-bold">Flash Sales</h1></div>; }

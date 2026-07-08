@@ -1,0 +1,1 @@
+export default function AccountPage() { return <div className="p-8"><h1 className="text-2xl font-bold">My Account</h1></div>; }

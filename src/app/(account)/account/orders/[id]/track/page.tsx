@@ -1,0 +1,1 @@
+export default function TrackOrderPage() { return <div className="p-8"><h1>Track Order</h1></div>; }

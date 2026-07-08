@@ -1,0 +1,1 @@
+export default function AdminLivestreamsPage() { return <div><h1>Livestreams</h1></div>; }

@@ -1,0 +1,1 @@
+export default function CreatorDashboard() { return <div><h1 className="text-2xl font-bold">Creator Studio</h1></div>; }

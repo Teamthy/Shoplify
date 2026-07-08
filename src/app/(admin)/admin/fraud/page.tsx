@@ -1,0 +1,1 @@
+export default function AdminFraudPage() { return <div><h1>Fraud Detection</h1></div>; }

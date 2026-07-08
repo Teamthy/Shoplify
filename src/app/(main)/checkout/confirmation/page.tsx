@@ -1,0 +1,1 @@
+export default function CheckoutConfirmationPage() { return <div className="p-8"><h1>Order Confirmed!</h1></div>; }

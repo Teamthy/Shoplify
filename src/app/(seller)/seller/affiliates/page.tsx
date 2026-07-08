@@ -1,0 +1,1 @@
+export default function AffiliatesPage() { return <div><h1>Affiliates</h1></div>; }

@@ -1,0 +1,1 @@
+export default function CheckoutShippingPage() { return <div className="p-8"><h1>Shipping Method</h1></div>; }

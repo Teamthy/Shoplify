@@ -1,0 +1,1 @@
+export default function PaymentsPage() { return <div className="p-8"><h1>Payment Methods</h1></div>; }

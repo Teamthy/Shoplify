@@ -1,0 +1,1 @@
+export default function AdminModerationPage() { return <div><h1>Moderation</h1></div>; }

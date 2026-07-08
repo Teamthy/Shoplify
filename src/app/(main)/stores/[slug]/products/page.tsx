@@ -1,0 +1,1 @@
+export default function StoreProductsPage() { return <div className="p-8"><h1 className="text-2xl font-bold">Store Products</h1></div>; }

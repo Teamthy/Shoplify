@@ -1,0 +1,10 @@
+{
+  "schema": "./src/db/schema.ts",
+  "out": "./src/db/migrations",
+  "dialect": "postgresql",
+  "dbCredentials": {
+    "url": "postgresql://postgres:Kolawole16.@localhost:5432/shoplify"
+  },
+  "verbose": true,
+  "strict": false
+}

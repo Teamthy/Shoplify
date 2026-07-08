@@ -1,0 +1,1 @@
+export default function SellerLivestreamPage() { return <div><h1>Livestream</h1></div>; }

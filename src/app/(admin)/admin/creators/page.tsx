@@ -1,0 +1,1 @@
+export default function AdminCreatorsPage() { return <div><h1>Creators</h1></div>; }

@@ -1,0 +1,1 @@
+export default function AdminReturnsPage() { return <div><h1>Returns</h1></div>; }

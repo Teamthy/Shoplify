@@ -1,0 +1,1 @@
+export default function LivestreamsPage() { return <div className="p-8"><h1 className="text-2xl font-bold">Live Shopping</h1></div>; }

@@ -1,0 +1,1 @@
+export default function CheckoutPaymentPage() { return <div className="p-8"><h1>Payment</h1></div>; }

@@ -1,0 +1,1 @@
+export default function AdminMerchantsPage() { return <div><h1>Merchants</h1></div>; }

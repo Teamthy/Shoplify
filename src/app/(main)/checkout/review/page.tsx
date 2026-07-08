@@ -1,0 +1,1 @@
+export default function CheckoutReviewPage() { return <div className="p-8"><h1>Review Order</h1></div>; }

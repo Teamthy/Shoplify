@@ -1,0 +1,1 @@
+export default function CreatorsPage() { return <div className="p-8"><h1 className="text-2xl font-bold">Creators</h1></div>; }

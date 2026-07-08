@@ -1,0 +1,1 @@
+export default function ConversationPage() { return <div className="p-8"><h1>Conversation</h1></div>; }

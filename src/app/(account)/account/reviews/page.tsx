@@ -1,0 +1,1 @@
+export default function ReviewsPage() { return <div className="p-8"><h1>My Reviews</h1></div>; }
