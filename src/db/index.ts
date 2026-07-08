@@ -41,7 +41,7 @@ function getDb() {
 export const db = new Proxy({} as ReturnType<typeof drizzle>, {
   get(_target, prop) {
     const database = getDb();
-    const value = (database as Record<string | symbol, unknown>)[prop];
+    const value = (database as unknown as Record<string | symbol, unknown>)[prop];
     return typeof value === "function" ? value.bind(database) : value;
   },
 });
