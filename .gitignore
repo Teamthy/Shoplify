@@ -61,3 +61,13 @@ uploads/temp
 project-scan.txt
 phase3-status.txt
 my-files.txt
+
+# VS Code History
+.history/
+
+# Scan files
+phase*.txt
+project-scan.txt
+build-output.txt
+tsc-errors.txt
+structure-check.txt
