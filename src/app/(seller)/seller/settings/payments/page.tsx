@@ -1,3 +1,13 @@
-export default function Page() {
-  return null;
+﻿export default function Page() {
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">Payment Settings</h1>
+        <p className="mt-0.5 text-sm text-neutral-500">Configure bank account and payout settings</p>
+      </div>
+      <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700">
+        <p className="text-sm text-neutral-400">Payment Settings — coming soon</p>
+      </div>
+    </div>
+  )
 }
