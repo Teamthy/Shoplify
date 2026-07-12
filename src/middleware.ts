@@ -1,114 +1,126 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+﻿import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
-const COOKIE_NAME = process.env.COOKIE_NAME ?? "teamart_session";
+// ─── Route Classifications ────────────────────────────────────────────────────
 
+const AUTH_ROUTES       = ['/login', '/register']
+const PROTECTED_ROUTES  = ['/account', '/checkout', '/wishlist', '/notifications', '/following']
+const SELLER_ROUTES     = ['/seller']
+const CREATOR_ROUTES    = ['/studio']
+const ADMIN_ROUTES      = ['/admin']
+const ONBOARDING_ROUTES = ['/onboarding']
 
-const PUBLIC_ROUTES = [
-  "/",
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/reset-password",
-  "/verify-email",
-  "/verify-otp",
-];
+// ─── Helper ───────────────────────────────────────────────────────────────────
 
-const PUBLIC_PREFIXES = [
-  "/(main)/",
-  "/products",
-  "/stores",
-  "/creators",
-  "/livestreams",
-  "/categories",
-  "/search",
-  "/explore",
-  "/feed",
-  "/flash-sales",
-  "/_next",
-  "/favicon",
-  "/icons",
-  "/images",
-  "/fonts",
-  "/manifest",
-  "/robots",
-  "/sitemap",
-  "/api/health",
-  "/api/products",
-  "/api/categories",
-  "/api/stores",
-  "/api/livestreams",
-  "/api/search",
-  "/api/feed",
-  "/api/creators",
-];
-
-// ─── Role-protected route prefixes ────────────────────────────────
-const SELLER_ROUTES = ["/seller"];
-const CREATOR_ROUTES = ["/studio"];
-const ADMIN_ROUTES = ["/admin"];
-const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/verify-otp"];
-
-function isPublicRoute(pathname: string): boolean {
-  if (PUBLIC_ROUTES.includes(pathname)) return true;
-  return PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+function matchesAny(pathname: string, routes: string[]): boolean {
+  return routes.some((r) => pathname === r || pathname.startsWith(r + '/'))
 }
 
-function isAuthRoute(pathname: string): boolean {
-  return AUTH_ROUTES.some((route) => pathname.startsWith(route));
-}
-
-function isSellerRoute(pathname: string): boolean {
-  return SELLER_ROUTES.some((route) => pathname.startsWith(route));
-}
-
-function isCreatorRoute(pathname: string): boolean {
-  return CREATOR_ROUTES.some((route) => pathname.startsWith(route));
-}
-
-function isAdminRoute(pathname: string): boolean {
-  return ADMIN_ROUTES.some((route) => pathname.startsWith(route));
-}
+// ─── Middleware ───────────────────────────────────────────────────────────────
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const sessionToken = request.cookies.get(COOKIE_NAME)?.value;
-  const isAuthenticated = !!sessionToken;
+  const { pathname } = request.nextUrl
 
-  // Allow public API routes
-  if (pathname.startsWith("/api/webhooks")) {
-    return NextResponse.next();
+  const token          = request.cookies.get('refresh_token')?.value
+  const userRole       = request.cookies.get('user_role')?.value
+  const onboardingDone = request.cookies.get('onboarding_complete')?.value === 'true'
+  const isAuth         = !!token
+
+  // 1. Already logged in → redirect away from auth pages
+  if (matchesAny(pathname, AUTH_ROUTES) && isAuth) {
+    const dest = roleDashboard(userRole)
+    return NextResponse.redirect(new URL(dest, request.url))
   }
 
-
-  if (isAuthRoute(pathname) && isAuthenticated) {
-    return NextResponse.redirect(new URL("/", request.url));
+  // 2. Protected customer pages
+  if (matchesAny(pathname, PROTECTED_ROUTES) && !isAuth) {
+    const url = new URL('/login', request.url)
+    url.searchParams.set('redirect', pathname)
+    return NextResponse.redirect(url)
   }
 
-  // Allow public routes
-  if (isPublicRoute(pathname)) {
-    return NextResponse.next();
+  // 3. Seller pages
+  if (matchesAny(pathname, SELLER_ROUTES)) {
+    if (!isAuth) {
+      const url = new URL('/login', request.url)
+      url.searchParams.set('redirect', pathname)
+      return NextResponse.redirect(url)
+    }
+    if (!['merchant', 'admin', 'super_admin'].includes(userRole ?? '')) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url))
+    }
   }
 
-  // Require authentication for protected routes
-  if (!isAuthenticated) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("from", pathname);
-    return NextResponse.redirect(loginUrl);
+  // 4. Creator pages
+  if (matchesAny(pathname, CREATOR_ROUTES)) {
+    if (!isAuth) {
+      const url = new URL('/login', request.url)
+      url.searchParams.set('redirect', pathname)
+      return NextResponse.redirect(url)
+    }
+    if (!['creator', 'admin', 'super_admin'].includes(userRole ?? '')) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url))
+    }
   }
 
-  // Add session token to headers for server components
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-session-token", sessionToken ?? "");
-  requestHeaders.set("x-pathname", pathname);
+  // 5. Admin pages
+  if (matchesAny(pathname, ADMIN_ROUTES)) {
+    if (!isAuth) {
+      const url = new URL('/login', request.url)
+      url.searchParams.set('redirect', pathname)
+      return NextResponse.redirect(url)
+    }
+    if (!['admin', 'super_admin'].includes(userRole ?? '')) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url))
+    }
+  }
 
-  return NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  // 6. Onboarding enforcement
+  if (
+    isAuth &&
+    !onboardingDone &&
+    !matchesAny(pathname, ONBOARDING_ROUTES) &&
+    !matchesAny(pathname, AUTH_ROUTES) &&
+    !pathname.startsWith('/api')
+  ) {
+    const dest = onboardingRoute(userRole)
+    if (dest) return NextResponse.redirect(new URL(dest, request.url))
+  }
+
+  // 7. Security headers on all responses
+  const response = NextResponse.next()
+  response.headers.set('X-Frame-Options', 'DENY')
+  response.headers.set('X-Content-Type-Options', 'nosniff')
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+
+  return response
 }
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function roleDashboard(role?: string): string {
+  switch (role) {
+    case 'merchant':    return '/seller'
+    case 'creator':     return '/studio'
+    case 'admin':
+    case 'super_admin': return '/admin'
+    default:            return '/'
+  }
+}
+
+function onboardingRoute(role?: string): string | null {
+  switch (role) {
+    case 'merchant': return '/onboarding/merchant'
+    case 'creator':  return '/onboarding/creator'
+    case 'customer': return '/onboarding/customer'
+    default:         return null
+  }
+}
+
+// ─── Matcher ──────────────────────────────────────────────────────────────────
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    '/((?!_next/static|_next/image|favicon.ico|icons|images|fonts|manifest.json|robots.txt|sitemap.xml).*)',
   ],
-};
+}
